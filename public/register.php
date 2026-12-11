@@ -85,22 +85,46 @@ if ($mode == 'user') {
 		$password = $hasher->HashPassword(random_str(20));
 		$username = $esi->characterName;
 
-		$query = 'INSERT INTO accounts (username, password) VALUES (:username, :password)';
+		// A character row can outlive its account (an account deleted by hand, for one). The
+		// account check above doesn't see it, and inserting the character again would fail on
+		// the unique characterID, so take that row over for the new account instead.
+		$query = 'SELECT userID FROM characters WHERE characterID = :characterID';
 		$stmt = $mysql->prepare($query);
-		$stmt->bindValue(':username', $username);
-		$stmt->bindValue(':password', $password);
-		$success = $stmt->execute();
-
-		$userID = $mysql->lastInsertId();
-
-		$query = 'INSERT INTO characters (userID, characterID, characterName, corporationID, corporationName) VALUES (:userID, :characterID, :characterName, :corporationID, :corporationName)';
-		$stmt = $mysql->prepare($query);
-		$stmt->bindValue(':userID', $userID);
 		$stmt->bindValue(':characterID', $esi->characterID);
-		$stmt->bindValue(':characterName', $esi->characterName);
-		$stmt->bindValue(':corporationID', $affiliation[$esi->characterID]->corporation_id);
-		$stmt->bindValue(':corporationName', $corporation->name);
 		$stmt->execute();
+		$orphaned = $stmt->fetchColumn() !== false;
+
+		// Account and character together, so a failure can't leave an account without a character.
+		$mysql->beginTransaction();
+		try {
+			$query = 'INSERT INTO accounts (username, password) VALUES (:username, :password)';
+			$stmt = $mysql->prepare($query);
+			$stmt->bindValue(':username', $username);
+			$stmt->bindValue(':password', $password);
+			$stmt->execute();
+
+			$userID = $mysql->lastInsertId();
+
+			if ($orphaned) {
+				$query = 'UPDATE characters SET userID = :userID, characterName = :characterName, corporationID = :corporationID, corporationName = :corporationName WHERE characterID = :characterID';
+			} else {
+				$query = 'INSERT INTO characters (userID, characterID, characterName, corporationID, corporationName) VALUES (:userID, :characterID, :characterName, :corporationID, :corporationName)';
+			}
+			$stmt = $mysql->prepare($query);
+			$stmt->bindValue(':userID', $userID);
+			$stmt->bindValue(':characterID', $esi->characterID);
+			$stmt->bindValue(':characterName', $esi->characterName);
+			$stmt->bindValue(':corporationID', $affiliation[$esi->characterID]->corporation_id);
+			$stmt->bindValue(':corporationName', $corporation->name);
+			$stmt->execute();
+
+			$mysql->commit();
+		} catch (PDOException $e) {
+			$mysql->rollBack();
+			error_log('Tripwire register: ' . $e->getMessage());
+			header('Location: ./?error=register-unknown#register');
+			exit();
+		}
 
 		header('Location: ./?success=user#register#user');
 		exit();

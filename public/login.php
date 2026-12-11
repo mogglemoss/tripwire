@@ -202,6 +202,7 @@ if ($mode == 'login') {
 	}
 } else if ($mode == 'sso') {
 	$method		= 'sso';
+	$username	= null; // doLogin() takes it from the account
 
 	if ($code && $state == 'evessologin') {
 		if ($esi->authenticate($code)) {
@@ -281,6 +282,7 @@ if ($mode == 'login') {
 	}
 } else if (isset($_COOKIE['tripwire'])) {
 	$method = 'cookie';
+	$username = null; // doLogin() takes it from the account
 
 	// Check login attempts
 	$query = 'SELECT COUNT(ip) FROM _history_login WHERE ip = :ip AND DATE_ADD(time, INTERVAL 30 SECOND) > NOW()';
