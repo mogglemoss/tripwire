@@ -379,3 +379,37 @@ test.describe("matching scanned holes to auto-mapped placeholders", () => {
 		await removeSigsByPrefix(page, "ZZQ-31");
 	});
 });
+
+// Each family of leads-to chips wraps as one: a pilot's narrower dialog left
+// NS alone on a line after C1-C6 HS LS. Squeeze the bar until C1-C6 and the
+// k-space bands can't share a line, and the three bands move down together.
+test("quick bar: HS, LS and NS wrap together, never one alone", async ({ page }) => {
+	await login(page, "Perimeter");
+	await page.click("#add-signature");
+	await chooseType(page, "Wormhole");
+	await page.waitForFunction(() => !$("#dialog-signature #site, #dialog-signature #wormhole").is(":animated"));
+	const lines = () => page.evaluate(() => {
+		const top = v => Math.round(document.querySelector(`#leadsToQuickBar button[value="${v}"]`).getBoundingClientRect().top);
+		return { c1: top("Class-1"), c6: top("Class-6"), hs: top("High-Sec"), ls: top("Low-Sec"), ns: top("Null-Sec"), trig: top("Triglavian"), drifter: top("Drifter") };
+	});
+	// As drawn: each group on one line, Trig and Drifter below the rest
+	let l = await lines();
+	expect([l.c6, l.ls, l.ns, l.drifter]).toEqual([l.c1, l.hs, l.hs, l.trig]);
+	expect(l.trig).toBeGreaterThan(l.hs);
+
+	// Room for C1-C6 and HS LS but not NS: the bands go down whole
+	await page.evaluate(() => {
+		const bar = document.getElementById("leadsToQuickBar"), r = s => bar.querySelector(s).getBoundingClientRect();
+		const classes = r('button[value="Class-6"]').right - r('button[value="Class-1"]').left;
+		const hsls = r('button[value="Low-Sec"]').right - r('button[value="High-Sec"]').left;
+		// The space between the groups was 11px (3 + 8) and is 8 now: 13 leaves
+		// room for C1-C6 HS LS in either, and not for NS too.
+		bar.style.maxWidth = Math.ceil(classes + 13 + hsls) + "px";
+	});
+	l = await lines();
+	expect(l.c6).toBe(l.c1);
+	expect([l.ls, l.ns], "the bands stay on one line").toEqual([l.hs, l.hs]);
+	expect(l.hs, "and below C1-C6").toBeGreaterThan(l.c1);
+	expect(l.trig).toBeGreaterThan(l.hs);
+	await page.keyboard.press("Escape");
+});

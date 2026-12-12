@@ -1407,11 +1407,14 @@ body.panel-resizing-row,    body.panel-resizing-row *    { cursor: row-resize !i
 }
 .jBox-Tooltip .tip-muted { color: var(--muted-foreground); font-style: italic; }
 
-/* The leads-to quick bar: the k-space bands end the first line; Triglavian
-   and Drifter sit on a second so the dialog keeps its width. */
-#dialog-signature #leadsToQuickBar { flex-wrap: wrap; row-gap: 3px; }
+/* The leads-to quick bar: three families of chips, each a group that wraps
+   as one. Where the k-space bands don't fit after C1-C6 they move down
+   together (a pilot saw NS alone on a line). Triglavian and Drifter sit on
+   a line of their own so the dialog keeps its width. */
+#dialog-signature #leadsToQuickBar { flex-wrap: wrap; column-gap: 8px; row-gap: 3px; }
+#dialog-signature #leadsToQuickBar .quick-group { display: inline-flex; flex-wrap: nowrap; gap: 3px; }
 #dialog-signature #leadsToQuickBar .quick-break { flex-basis: 100%; height: 0; }
-#dialog-signature #leadsToQuickBar button[value="Triglavian"] { margin-left: 0; }
+#dialog-signature #leadsToQuickBar button[value="High-Sec"] { margin-left: 0; }	/* the column gap spaces the groups */
 
 /* ── Recent kills (zKillboard data) in wormhole space ───────────────────
    The five newest kills as hull, value and age, in our own type and
