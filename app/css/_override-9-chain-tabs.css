@@ -154,3 +154,25 @@
 /* The chain header sizes its strip with flex-grow instead, so nothing there
    should also claim the free space. */
 #chainWidget > .controls > div[style*="float"] { margin-left: 0; }
+
+/* New Tab and Edit Tab. The fields were sized by size="20", which Firefox
+   draws 21px wider than Chromium: in the 300px dialog the System radio
+   wrapped above its field. The dialogs are 350px now (global-hooks.js) and
+   the fields take the room their row has, the System field beside its
+   radio, so they line up in any browser. (The box also scrolled in Firefox:
+   that was the off-screen submit button below the table; tripwire.php pins
+   it to the top now.) */
+#dialog-newTab .optionsTable,
+#dialog-editTab .optionsTable { table-layout: fixed; width: 100%; }
+#dialog-newTab .optionsTable th,
+#dialog-editTab .optionsTable th { width: 64px; text-align: left; white-space: nowrap; }
+#dialog-newTab .optionsTable td,
+#dialog-editTab .optionsTable td { text-align: left; }
+#dialog-newTab .optionsTable td:has(> .sigSystemsAutocomplete),
+#dialog-editTab .optionsTable td:has(> .sigSystemsAutocomplete) { display: flex; align-items: center; gap: 8px; }
+#dialog-newTab .optionsTable input[type=radio],
+#dialog-editTab .optionsTable input[type=radio] { flex: none; margin: 0; }
+#dialog-newTab .optionsTable input[type=text],
+#dialog-editTab .optionsTable input[type=text] { box-sizing: border-box; width: 100%; min-width: 0; }
+#dialog-newTab .optionsTable .sigSystemsAutocomplete,
+#dialog-editTab .optionsTable .sigSystemsAutocomplete { flex: 1; }

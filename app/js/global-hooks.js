@@ -616,6 +616,7 @@ $("#newTab").on("click", function() {
 		$("#dialog-newTab").dialog({
 			resizable: false,
 			minHeight: 0,
+			width: 350,
 			dialogClass: "dialog-noeffect ui-dialog-shadow",
 			buttons: {
 				OK: function() {
@@ -671,14 +672,28 @@ $("#newTab").on("click", function() {
 	}
 });
 
+// Fill the Edit Tab dialog from the tab it was opened for
+function fillEditTab() {
+	var tab = options.chain.tabs[$("#dialog-editTab").data("tab")];
+	$("#dialog-editTab .name").val(tab.name).focus();
+	$("#dialog-editTab .sigSystemsAutocomplete").val(tab.systemID != 0 ? lookupMultiple(tripwire.systems, 'name', tab.systemID) : "");
+	tab.systemID != 0 ? $("#dialog-editTab #editTabType1")[0].checked = true : $("#dialog-editTab #editTabType2")[0].checked = true;
+	$("#dialog-editTab #editTabThera")[0].checked = tab.evescout;
+}
+
 $("#chainTabs").on("click", ".editTab", function(e) {
 	e.stopPropagation();
+
+	// The pencil edits the tab it sits on, which need not be the selected one:
+	// it shows on any tab under the pointer.
+	$("#dialog-editTab").data("tab", $(this).closest(".tab").index());
 
 	// check if dialog is open
 	if (!$("#dialog-editTab").hasClass("ui-dialog-content")) {
 		$("#dialog-editTab").dialog({
 			resizable: false,
 			minHeight: 0,
+			width: 350,
 			dialogClass: "dialog-noeffect ui-dialog-shadow",
 			buttons: {
 				OK: function() {
@@ -688,12 +703,7 @@ $("#chainTabs").on("click", ".editTab", function(e) {
 					$(this).dialog("close");
 				}
 			},
-			open: function() {
-				$("#dialog-editTab .name").val(options.chain.tabs[options.chain.active].name).focus();
-				$("#dialog-editTab .sigSystemsAutocomplete").val(options.chain.tabs[options.chain.active].systemID != 0 ? lookupMultiple(tripwire.systems, 'name', options.chain.tabs[options.chain.active].systemID) : "");
-				options.chain.tabs[options.chain.active].systemID != 0 ? $("#dialog-editTab #editTabType1")[0].checked = true : $("#dialog-editTab #editTabType2")[0].checked = true;
-				$("#dialog-editTab #editTabThera")[0].checked = options.chain.tabs[options.chain.active].evescout;
-			},
+			open: fillEditTab,
 			close: function() {
 				ValidationTooltips.close();
 			},
@@ -702,7 +712,8 @@ $("#chainTabs").on("click", ".editTab", function(e) {
 
 				$("#editTab_form").submit(function(e) {
 					e.preventDefault();
-					var $tab = $("#chainTabs .tab").eq([options.chain.active]);
+					var i = $("#dialog-editTab").data("tab");
+					var $tab = $("#chainTabs .tab").eq(i);
 					var name = $("#dialog-editTab .name").val();
 					var systemID = tripwire.getSystemIDsByNames($("#dialog-editTab .sigSystemsAutocomplete").val());
 					var thera = $("#editTabThera")[0].checked ? true : false;
@@ -718,7 +729,7 @@ $("#chainTabs").on("click", ".editTab", function(e) {
 					}
 
 					$tab.attr("id", $("#chainTabs .tab").length).find(".name").data("tab", systemID).text(name);
-					options.chain.tabs[options.chain.active] = {systemID: systemID, name: name, evescout: thera};
+					options.chain.tabs[i] = {systemID: systemID, name: name, evescout: thera};
 					options.save();
 					chain.redraw();
 
@@ -736,6 +747,8 @@ $("#chainTabs").on("click", ".editTab", function(e) {
 		});
 	} else if (!$("#dialog-editTab").dialog("isOpen")) {
 		$("#dialog-editTab").dialog("open");
+	} else {
+		fillEditTab();	// already open, for another tab: show this one
 	}
 });
 

@@ -1229,7 +1229,7 @@ $system = $_REQUEST['system'] ?? '';
 					<th></th><td><input type="checkbox" id="tabThera" /><label for="tabThera">Include EVE-Scout's Thera chain</label></td>
 				</tr>
 			</table>
-			<input type="submit" style="position: absolute; left: -9999px"/>
+			<input type="submit" style="position: absolute; left: -9999px; top: 0"/>
 		</form>
 	</div>
 
@@ -1253,7 +1253,7 @@ $system = $_REQUEST['system'] ?? '';
 					<td><input type="checkbox" id="editTabThera" /><label for="editTabThera">Include EVE-Scout's Thera chain</label></td>
 				</tr>
 			</table>
-			<input type="submit" style="position: absolute; left: -9999px"/>
+			<input type="submit" style="position: absolute; left: -9999px; top: 0"/>
 		</form>
 	</div>
 
