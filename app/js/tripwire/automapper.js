@@ -191,11 +191,13 @@ tripwire.autoMapper = function(from, to) {
             "signatures": [
                 {
                     "systemID": from,
-                    "type": "wormhole"
+                    "type": "wormhole",
+                    "lifeLength": signatureLife.wormhole()	// was the server's 72 hours
                 },
                 {
                     "systemID": to,
-                    "type": "wormhole"
+                    "type": "wormhole",
+                    "lifeLength": signatureLife.wormhole()
                 }
             ]
         });

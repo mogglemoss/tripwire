@@ -150,7 +150,8 @@ tripwire.pasteSignatures = function() {
                                     "systemID": viewingSystemID,
 									"scan_group": scanner.scanGroup,
                                     "type": "wormhole",
-                                    "name": signature.name
+                                    "name": signature.name,
+                                    "lifeLength": signatureLife.becomingWormhole(signature)
                                 },
                                 {
                                     "id": otherSignature.id || null,
@@ -158,7 +159,8 @@ tripwire.pasteSignatures = function() {
                                     "systemID": otherSignature.systemID || null,
 									"scan_group": scanner.scanGroup,
                                     "type": "wormhole",
-                                    "name": otherSignature.name
+                                    "name": otherSignature.name,
+                                    "lifeLength": otherSignature.id ? signatureLife.becomingWormhole(otherSignature) : signatureLife.wormhole()
                                 }
                             ]
                         });
@@ -177,7 +179,7 @@ tripwire.pasteSignatures = function() {
 							"scan_group": scanner.scanGroup,
                             "type": scanner.type || 'unknown',
                             "name": scanner.name,
-                            "lifeLength": options.signatures.pasteLife * 60 * 60
+                            "lifeLength": signatureLife.other()
                         });
                         undo.push(tripwire.client.signatures[signature.id]);
                     }
@@ -197,14 +199,14 @@ tripwire.pasteSignatures = function() {
                                     "systemID": viewingSystemID,
 									"scan_group": scanner.scanGroup,
                                     "type": "wormhole",
-                                    "lifeLength": options.signatures.pasteLife * 60 * 60
+                                    "lifeLength": signatureLife.wormhole()
                                 },
                                 {
                                     "signatureID": null,
                                     "systemID": null,
 									"scan_group": scanner.scanGroup,
                                     "type": "wormhole",
-                                    "lifeLength": options.signatures.pasteLife * 60 * 60
+                                    "lifeLength": signatureLife.wormhole()
                                 }
                             ]
                         };
@@ -217,7 +219,7 @@ tripwire.pasteSignatures = function() {
 							"scan_group": scanner.scanGroup,
                             "type": scanner.type || 'unknown',
                             "name": scanner.name,
-                            "lifeLength": options.signatures.pasteLife * 60 * 60
+                            "lifeLength": signatureLife.other()
                         });
                     }
                 }
@@ -255,7 +257,7 @@ tripwire.pasteSignatures = function() {
         var norm = function(id) { return String(id || "").toUpperCase().replace("-", ""); };
         var local = Object.values(sigs).filter(function(s) { return s.systemID == viewingSystemID && s.signatureID; });
         var known = local.map(function(s) { return norm(s.signatureID); }).concat(list.filter(function(b) { return b.id[1]; }).map(function(b) { return b.id.join(""); }));
-        var lifeLength = options.signatures.pasteLife * 60 * 60;
+        var lifeLength = signatureLife.other(), holeLife = signatureLife.wormhole();
 
         var merged = {};
         list.forEach(function(b) {
@@ -313,11 +315,11 @@ tripwire.pasteSignatures = function() {
                 } else if (sig) {
                     var type = b.type === "Unknown" ? (sig.type || "unknown") : b.type.toLowerCase();
                     if (type !== sig.type || (b.name && b.name !== sig.name) || (sigID && norm(sig.signatureID) !== sigID)) {
-                        payload.signatures.update.push({"id": sig.id, "signatureID": sigID || sig.signatureID, "systemID": viewingSystemID, "type": type, "name": b.name || sig.name, "lifeLength": lifeLength});
+                        payload.signatures.update.push({"id": sig.id, "signatureID": sigID || sig.signatureID, "systemID": viewingSystemID, "type": type, "name": b.name || sig.name, "lifeLength": type === "wormhole" ? signatureLife.becomingWormhole(sig) : lifeLength});
                         undo.push(sig);
                     }
                 } else if (!sig && sigID) {
-                    payload.signatures.add.push({"signatureID": sigID, "systemID": viewingSystemID, "type": b.type === "Unknown" ? "unknown" : b.type.toLowerCase(), "name": b.name, "lifeLength": lifeLength});
+                    payload.signatures.add.push({"signatureID": sigID, "systemID": viewingSystemID, "type": b.type === "Unknown" ? "unknown" : b.type.toLowerCase(), "name": b.name, "lifeLength": signatureLife.forType(b.type)});
                 }
                 return;
             }
@@ -348,8 +350,8 @@ tripwire.pasteSignatures = function() {
             var pair = {
                 "wormhole": {"type": null, "parent": "initial", "life": b.life || "stable", "mass": b.mass || "stable"},
                 "signatures": [
-                    {"signatureID": sigID || "???", "systemID": viewingSystemID, "type": "wormhole", "name": sig ? sig.name : undefined, "lifeLength": lifeLength},
-                    {"signatureID": null, "systemID": far, "type": "wormhole", "bookmark": b.hint, "lifeLength": lifeLength}
+                    {"signatureID": sigID || "???", "systemID": viewingSystemID, "type": "wormhole", "name": sig ? sig.name : undefined, "lifeLength": sig ? signatureLife.becomingWormhole(sig) : holeLife},
+                    {"signatureID": null, "systemID": far, "type": "wormhole", "bookmark": b.hint, "lifeLength": holeLife}
                 ]
             };
             if (sig) {   // a site signature that turns out to be a hole

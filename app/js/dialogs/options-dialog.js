@@ -43,6 +43,7 @@ $(".options").click(function(e) {
 				options.signatures.editType = $("#dialog-options #editType").val();
 
 				options.signatures.pasteLife = $("#dialog-options #pasteLife").val();
+				options.signatures.wormholeLife = $("#dialog-options #wormholeLife").val();
 
 				options.signatures.copySeparator = $("#dialog-options #copySeparator").val();
 
@@ -109,6 +110,7 @@ $(".options").click(function(e) {
 
 			$("#dialog-options #editType").val(options.signatures.editType);
 			$("#dialog-options #pasteLife").val(options.signatures.pasteLife);
+			$("#dialog-options #wormholeLife").val(options.signatures.wormholeLife);
 			$("#dialog-options #copySeparator").val(options.signatures.copySeparator);
 			$("#dialog-options #sigDensity").val(options.signatures.density || "auto");
 			$("#dialog-options #chainRoutingLimit").val(options.chain.routingLimit);

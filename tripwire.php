@@ -814,7 +814,15 @@ $system = $_REQUEST['system'] ?? '';
 						<option value="relic">Relic</option>
 					</select>
 				</div>
-				<div class="field"><label class="field-label" for="pasteLife">Lifetime for pasted signatures</label>
+				<div class="field"><label class="field-label" for="wormholeLife">Default wormhole lifetime <small>Entering the wormhole's type sets its real lifetime</small></label>
+					<select id="wormholeLife">
+						<option value="16">16 hours</option>
+						<option value="24">24 hours</option>
+						<option value="48">48 hours</option>
+						<option value="72">72 hours</option>
+					</select>
+				</div>
+				<div class="field"><label class="field-label" for="pasteLife">Default signature lifetime</label>
 					<select id="pasteLife">
 						<option value="24">24 hours</option>
 						<option value="48">48 hours</option>

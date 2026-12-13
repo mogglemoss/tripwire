@@ -215,6 +215,13 @@ sigDialog.openSignatureDialog = function(e) {
 
 				// Toggle between wormhole and regular signatures
 				$("#dialog-signature").on("selectmenuchange", "[name='signatureType']", function() {
+					// Adding, with the duration still at its default: follow the type
+					var lifeDefault = $("#dialog-signature").data("lifeDefault");
+					if (lifeDefault != null && parseInt($("#dialog-signature #durationPicker").val(), 10) === lifeDefault) {
+						lifeDefault = signatureLife.forType(this.value);
+						$("#dialog-signature #durationPicker").val(lifeDefault).change();
+						$("#dialog-signature").data("lifeDefault", lifeDefault);
+					}
 					if (this.value == "wormhole") {
 						$("#dialog-signature #site").slideUp(200, function() {
 							$(this).hide(0);
@@ -443,11 +450,15 @@ sigDialog.openSignatureDialog = function(e) {
 				$("#dialog-signature .sideLabel:first").text(sigDialogVM.viewingSystem.name + " Side");
 				$("#dialog-signature .sideLabel:last").text("Other Side");
 
-				// Default signature life
-				$("#dialog-signature #durationPicker").val(options.signatures.pasteLife * 60 * 60).change();
+				// Default signature life. An added signature starts at the default
+				// for its type (wormhole or not) and follows the type while the
+				// pilot leaves the duration alone; an edited one keeps its own.
+				$("#dialog-signature #durationPicker").val(signatureLife.other()).change();
+				$("#dialog-signature").data("lifeDefault", signatureLife.other());
 
 				var id = sigDialogVM.sigId;
 				if (sigDialogVM.mode == "update" && id && tripwire.client.signatures[id]) {
+					$("#dialog-signature").data("lifeDefault", null);
 					var signature = tripwire.client.signatures[id];
 					$("#dialog-signature").data("signatureid", id);
 
@@ -516,6 +527,8 @@ sigDialog.openSignatureDialog = function(e) {
 					if ($("#dialog-signature [name='signatureType']").val() === "wormhole") {
 						$("#dialog-signature #site").hide();
 						$("#dialog-signature #wormhole").show();
+						$("#dialog-signature #durationPicker").val(signatureLife.wormhole()).change();
+						$("#dialog-signature").data("lifeDefault", signatureLife.wormhole());
 					}
 				}
 
