@@ -28,7 +28,16 @@ function login_history($ip, $username, $method, $result) {
 	$stmt->bindValue(':username', $username);
 	$stmt->bindValue(':method', $method);
 	$stmt->bindValue(':result', $result);
-	$stmt->execute();
+	try {
+		$stmt->execute();
+	} catch (PDOException $e) {
+		// The table's key is (ip, time) to the second, so a second login from the same IP in
+		// the same second (a client sending two requests at once) can't be stored. Losing that
+		// one history row is fine; failing the login over it is not.
+		if (($e->errorInfo[1] ?? null) != 1062) {
+			throw $e;
+		}
+	}
 }
 
 $mode = 		isset($_REQUEST['mode'])?$_REQUEST['mode']:null;
