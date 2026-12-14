@@ -1819,3 +1819,8 @@ body.panel-resizing-row,    body.panel-resizing-row *    { cursor: row-resize !i
 }
 :root[data-theme="light"] #dialog-signature .mini-selector:checked + label.stable,
 :root[data-theme="light"] #dialog-signature .mini-selector:checked + label.destab { color: #ffffff; }
+
+/* The favorites list (global-hooks.js places it under its button) */
+#favorite-panel { min-width: 180px; overflow-y: auto; box-sizing: border-box; padding: 6px 10px; background: var(--popover); border: 1px solid var(--border); border-radius: 4px; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+#favorite-panel h4 { margin: 0 0 4px; }
+#favorite-panel p { margin: 2px 0; }

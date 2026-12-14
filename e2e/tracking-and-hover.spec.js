@@ -84,6 +84,36 @@ test("the saved order is used when the pilots arrive; new pilots go last", async
 	expect(await listed(page)).toEqual(["90000002", "90000003", "90000001"]);
 });
 
+test("a pilot can be dragged to the very top and the very bottom", async ({ page }) => {
+	// Kevin: the top card wouldn't budge. Held at the top of the list the
+	// dragged card sat level with the first, middle to middle, never past it.
+	await stubSaves(page);
+	await login(page, "Perimeter");
+	await page.evaluate((fakes) => { options.tracking.order = []; fakes.forEach(c => tracking.add(c)); }, FAKES);
+	await openTracking(page);
+	const all = () => page.evaluate(() => [...document.querySelectorAll("#tracking > .tracking-clone")].map(e => e.dataset.characterid));
+	const start = await all();
+	const box = await page.locator("#tracking").boundingBox();
+	const dragTo = async (id, toward) => {
+		const c = await card(page, id), x = c.x + 40, y = c.y + 15;
+		await page.mouse.move(x, y);
+		await page.mouse.down();
+		// Past the list's end, inside the window: Playwright's Firefox drops a
+		// release outside it
+		const vh = page.viewportSize().height;
+		await page.mouse.move(x, toward === "top" ? Math.max(2, box.y - 40) : Math.min(vh - 2, box.y + box.height + 40), { steps: 15 });
+		await page.waitForTimeout(800);	// the list scrolls to that end while the card is held there
+		await page.mouse.up();
+	};
+	await page.evaluate(() => { document.getElementById("tracking").scrollTop = 0; });
+	await dragTo(start[1], "top");
+	expect((await all())[0]).toBe(start[1]);
+	await dragTo(start[1], "bottom");
+	expect((await all()).slice(-1)[0]).toBe(start[1]);
+	await dragTo(start[1], "top");
+	expect((await all())[0], "back to the top from the bottom, the list scrolling all the way").toBe(start[1]);
+});
+
 test("a wheel scroll mid-drag keeps the card under the pointer, and it lands there", async ({ page }) => {
 	await stubSaves(page);
 	await login(page, "Perimeter");

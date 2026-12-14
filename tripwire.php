@@ -153,8 +153,8 @@ $system = $_REQUEST['system'] ?? '';
 				<div class="controls">
 					<div class="bar-right">
 						<span id="favorite-control-wrapper"><!-- for tutorial -->
-							<i id="system-favorite" data-icon="star-empty" class="bar-btn" data-tooltip="Add or remove favourite"><span class="bar-label">Favourite</span></i>
-							<span id="favorite-dropdown-toggle" class="control bar-btn bar-icon" data-tooltip="Show all favourites">&hellip;</span>
+							<i id="system-favorite" data-icon="star-empty" class="bar-btn" data-tooltip="Add or remove favorite"><span class="bar-label">Favorite</span></i>
+							<span id="favorite-dropdown-toggle" class="control bar-btn bar-icon" data-tooltip="Show all favorites">&hellip;</span>
 						</span>
 						<div id="favorite-panel" class="toggle-panel" style="right: 17px; display: none">
 							<h4>Favorites</h4>
@@ -339,7 +339,7 @@ $system = $_REQUEST['system'] ?? '';
 					<i id="newTab" data-icon="plus" class="bar-btn bar-icon" data-tooltip="New tab"></i>
 					<span class="bar-sep"></span>
 					<i id="show-viewing" data-icon="eye" class="bar-btn bar-icon" data-tooltip="Add the system you are viewing to the chain"></i>
-					<i id="show-favorite" data-icon="star" class="bar-btn bar-icon" data-tooltip="Add favourite systems to the chain"></i>
+					<i id="show-favorite" data-icon="star" class="bar-btn bar-icon" data-tooltip="Add favorite systems to the chain"></i>
 					<i id="show-chainLegend" class="bar-btn bar-icon" data-tooltip="<table id='guide'>
 						<tr><td><div class='guide stable'></td><td>Stable</td><th>Auras</th></tr>
 						<tr><td><div class='guide eol'></div></td><td>Life EOL (&lt;4h)</td><td><div class='guide aura jm-5kt frig'></div></td><td>Small</td></tr>
@@ -718,7 +718,7 @@ $system = $_REQUEST['system'] ?? '';
 				<input type="button" id="delete" value="Delete" />
 		</div>		
 		<div id="mask-explanation"><p>The mask source icons <span class="mask"><i data-icon="eye" class="global" data-tooltip="Global mask, visible to everyone"></i>, <i data-icon="user" class="character" data-tooltip="Personal mask, managed by the owner"></i>, <i data-icon="star" class="corporate" data-tooltip="Corporate mask, managed by corp admins"></i>, <i data-icon="star" class="alliance"data-tooltip="Alliance mask"></i></span> show where the mask comes from.</p>
-		<p>The colour of the bar on the mask preview shows how you are invited to it: grey, green or blue for being invited personally, through your corp or through your alliance. Only corp admins can add/remove corp-joined masks from the quick switch.</p>
+		<p>The color of the bar on the mask preview shows how you are invited to it: grey, green or blue for being invited personally, through your corp or through your alliance. Only corp admins can add/remove corp-joined masks from the quick switch.</p>
 		</div>
 	</div>
 

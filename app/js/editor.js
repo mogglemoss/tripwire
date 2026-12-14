@@ -78,7 +78,7 @@ tripwire.editor = (function() {
 		COLOURS.forEach(function(token) {
 			var colour = resolve(token) || "#ccc";
 			$('<button type="button" class="rte-swatch"></button>')
-				.attr("title", "Text colour")
+				.attr("title", "Text color")
 				.css("background", colour)
 				.on("mousedown", function(e) {
 					e.preventDefault();

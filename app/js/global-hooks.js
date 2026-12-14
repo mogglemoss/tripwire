@@ -206,18 +206,54 @@ $("#system-favorite").click(function() {
 	options.save();
 });
 
-$('#favorite-dropdown-toggle').click(function() {
-	const target = document.getElementById('favorite-panel');
-	if(target.style.display === 'none') {
-		const listWrapper = document.getElementById('favorite-panel-wrapper');
-		listWrapper.innerHTML = options.favorites.length == 0 ? '<p>You have no favourites. Use the star to add a system.</p>'
+// The favorites list opens under its button. It was placed with right: 17px
+// against the whole grid, which suited the old layout (the buttons sat at the
+// System panel's top right); with them at its bottom left the list opened at
+// the far right of the page, under the Routes panel, heading only (James).
+// It lives at the top of the page, fixed by its button: inside the System
+// panel it was clipped by it, and its neighbour, the Signatures panel, drew
+// over it (each panel is its own stacking layer).
+const favoriteList = {
+	panel: document.getElementById('favorite-panel'),
+	toggle: document.getElementById('favorite-dropdown-toggle'),
+	isOpen: function() { return this.panel.style.display !== 'none'; },
+	open: function() {
+		document.getElementById('favorite-panel-wrapper').innerHTML = options.favorites.length == 0 ? '<p>You have no favorites. Use the star to add a system.</p>'
 			: options.favorites.map(function(f) {
 				const systemInfo = systemAnalysis.analyse(f);
 				return '<p>' + systemRendering.renderSystem(systemInfo) + '</p>';
 			}).join('\n');
-		target.style.display = '';
-	} else { target.style.display = 'none'; }
+		if (this.panel.parentNode !== document.body) { document.body.appendChild(this.panel); }
+		this.panel.style.display = '';
+		this.place();
+	},
+	close: function() { this.panel.style.display = 'none'; },
+	// The UI scale is a zoom on the body: rects are in screen pixels, a
+	// position written to the page is zoomed again
+	place: function() {
+		const s = uiScale(), t = this.toggle.getBoundingClientRect(), p = this.panel.style;
+		const below = window.innerHeight - t.bottom - 8, above = t.top - 8;
+		p.position = 'fixed'; p.right = 'auto'; p.zIndex = 40;
+		p.left = Math.max(4, Math.min(t.left, window.innerWidth - this.panel.offsetWidth * s - 4)) / s + 'px';
+		if (below >= Math.min(240, this.panel.offsetHeight * s) || below >= above) {
+			p.top = (t.bottom + 4) / s + 'px'; p.bottom = 'auto'; p.maxHeight = below / s + 'px';
+		} else {
+			p.top = 'auto'; p.bottom = (window.innerHeight - t.top + 4) / s + 'px'; p.maxHeight = above / s + 'px';
+		}
+	}
+};
+$('#favorite-dropdown-toggle').click(function() {
+	favoriteList.isOpen() ? favoriteList.close() : favoriteList.open();
 });
+// It stays with its button: a click elsewhere, a resize, or a scroll of the
+// page under it closes it
+document.addEventListener('click', function(e) {
+	if (favoriteList.isOpen() && !favoriteList.panel.contains(e.target) && !favoriteList.toggle.contains(e.target)) { favoriteList.close(); }
+}, true);
+document.addEventListener('scroll', function(e) {
+	if (favoriteList.isOpen() && !favoriteList.panel.contains(e.target)) { favoriteList.close(); }
+}, true);
+window.addEventListener('resize', function() { if (favoriteList.isOpen()) { favoriteList.close(); } });
 
 $("#search").click(function(e) {
 	$("#searchSpan").toggle();

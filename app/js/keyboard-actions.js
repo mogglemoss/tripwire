@@ -34,13 +34,13 @@ tripwire.keyboard = (function() {
 
         {id: "toggle-automapper", label: "Toggle auto-mapper",        group: "Chain",      keys: null,  target: "#toggle-automapper"},
         {id: "show-viewing",      label: "Add current system to chain", group: "Chain",    keys: null,  target: "#show-viewing"},
-        {id: "show-favorite",     label: "Add favourites to chain",   group: "Chain",      keys: null,  target: "#show-favorite"},
+        {id: "show-favorite",     label: "Add favorites to chain",   group: "Chain",      keys: null,  target: "#show-favorite"},
         {id: "new-tab",           label: "New chain tab",             group: "Chain",      keys: null,  target: "#newTab"},
 
         {id: "search",            label: "Toggle system search",      group: "Navigate",   keys: null,  target: "#search"},
         {id: "follow",            label: "Follow my in-game system",  group: "Navigate",   keys: null,  target: "#follow"},
-        {id: "favorite",          label: "Add or remove favourite",   group: "Navigate",   keys: null,  target: "#system-favorite"},
-        {id: "favorites",         label: "Show all favourites",       group: "Navigate",   keys: null,  target: "#favorite-dropdown-toggle"},
+        {id: "favorite",          label: "Add or remove favorite",   group: "Navigate",   keys: null,  target: "#system-favorite"},
+        {id: "favorites",         label: "Show all favorites",       group: "Navigate",   keys: null,  target: "#favorite-dropdown-toggle"},
 
         {id: "add-comment",       label: "Add comment",               group: "Comments",   keys: null,  target: "#add-comment"},
         {id: "sort-comments",     label: "Sort comments by date",     group: "Comments",   keys: null,  target: "#comment-sort"},

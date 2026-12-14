@@ -59,13 +59,18 @@ tracking.drag = (function() {
 	function place() {
 		const s = uiScale(), b = box.getBoundingClientRect();
 		const max = box.scrollHeight - drag.card.offsetHeight;
-		const top = (drag.y - b.top) / s - box.clientTop - drag.grab + box.scrollTop;
-		drag.card.style.top = Math.max(0, Math.min(max, top)) + "px";
+		const top = Math.max(0, Math.min(max, (drag.y - b.top) / s - box.clientTop - drag.grab + box.scrollTop));
+		drag.card.style.top = top + "px";
+		const others = $(box).children(".tracking-clone").get().filter(c => c !== drag.card);
 		// The gap goes before the first card whose middle is below the
 		// dragged card's middle: a card moves as you pass its middle, wherever
-		// you took hold of the one you are dragging.
+		// you took hold of the one you are dragging. At the top of the list
+		// the dragged card stops level with the first, middle to middle, and
+		// never passed it (Kevin: the top card wouldn't budge); held at either
+		// end, it goes to that end.
 		const r = drag.card.getBoundingClientRect(), mid = r.top + r.height / 2;
-		const next = $(box).children(".tracking-clone").get().find(c => c !== drag.card && (() => { const cr = c.getBoundingClientRect(); return cr.top + cr.height / 2 > mid; })());
+		const next = top <= 0 ? others[0] : top >= max ? null :
+			others.find(c => { const cr = c.getBoundingClientRect(); return cr.top + cr.height / 2 > mid; });
 		if (next) { if (drag.gap.nextElementSibling !== next) { box.insertBefore(drag.gap, next); } }
 		else if (box.lastElementChild !== drag.gap) { box.appendChild(drag.gap); }
 	}
@@ -94,6 +99,9 @@ tracking.drag = (function() {
 		card.classList.add("tracking-dragging");
 		box.scrollTop = drag.scroll;
 		document.body.classList.add("tracking-reordering");
+		// The release reaches us wherever it happens: let go above the window
+		// and Firefox never sent it, leaving the card held
+		try { box.setPointerCapture(press.id); } catch (e) { /* the pointer is already gone */ }
 		place();
 		drag.raf = requestAnimationFrame(edge);
 	}
