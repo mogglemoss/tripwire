@@ -35,7 +35,11 @@
 		flex-direction: column;
 	}
 
-	#topbar { flex: 0 0 auto; position: static; }
+	/* Above the panels: the resize handles between them are z-index 20 in the
+	   same layer, and at 3 (tripwire.css) they drew over the header's popups
+	   and took the mouse inside the Tracking list. Below 1280px the sticky
+	   header is already 30 (_theme-refit.css). */
+	#topbar { flex: 0 0 auto; position: static; z-index: 30; }
 
 	.gridster {
 		/* gridster.css centres it with margin: 0 auto. In a column flexbox an

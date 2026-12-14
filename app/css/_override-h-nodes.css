@@ -67,6 +67,10 @@
 }
 #chainMap div.node > h4.nodeSystem a { color: var(--foreground); text-decoration: none; }
 #chainMap div.node > h4.nodeSystem a:hover { color: var(--primary); }
+/* The colour above loses to the !important below, so the name showed nothing
+   on hover while the signature label under it underlined: pilots could not
+   tell which one they were about to click. Underline it the same way. */
+#chainMap div.node > h4.nodeSystem a:hover { text-decoration: underline; }
 
 /* Wormhole type / signature, quiet. */
 #chainMap div.node > h4.nodeType {

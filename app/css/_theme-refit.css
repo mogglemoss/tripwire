@@ -510,6 +510,11 @@ kbd { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 #login #content #track, #login #content #account { min-width: 260px; }
 #login #content #track th, #login #content #account th { text-align: left; padding: 0 0 6px; }
 #login #content #tracking { display: flex; flex-direction: column; gap: 6px; padding: 0; }
+/* Dragging a pilot (tracking.js). The list is the dragged card's containing
+   block, so the card stays part of what the list scrolls; without it the list
+   lost a card's height as the drag began and jumped 80px under the pointer. */
+#login #content #tracking { position: relative; }
+#login #content #tracking > .tracking-gap { flex: none; box-sizing: border-box; border: 1px dashed var(--border-strong); border-radius: var(--radius); }
 
 #login #content #track .tracking-clone,
 #login #content #track .tracking-clone > tbody { display: block; }

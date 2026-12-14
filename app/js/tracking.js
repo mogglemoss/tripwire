@@ -12,6 +12,7 @@ const tracking = {
 		$clone.addClass("tracking-clone");
 
 		$("#tracking").append($clone);
+		tracking.arrange();
 		Tooltips.attach($clone.find(".avatar [data-tooltip]"));
 		
 		const charOptions = options.tracking.characterOptions[character.characterID] || tracking.defaultCharacterOptions;
@@ -20,9 +21,49 @@ const tracking = {
 		
 		return $clone;
 	},
-	defaultCharacterOptions: { show: true, showShip: true }
-	
+	defaultCharacterOptions: { show: true, showShip: true },
+
+	// The pilots in the order the pilot dragged them into, any not placed yet
+	// after those in the order they arrived. That order was otherwise by
+	// character ID, which is creation date: the oldest character first.
+	arrange: function() {
+		const order = (options.tracking.order || []).map(String);
+		const rank = el => { const i = order.indexOf(el.dataset.characterid); return i === -1 ? order.length : i; };
+		const $box = $("#tracking");
+		if ($box.children(".ui-sortable-helper").length) { return; }	// mid-drag: leave the new pilot last
+		const clones = $box.children(".tracking-clone").get();
+		clones.sort((a, b) => rank(a) - rank(b));	// stable: unplaced pilots keep their order
+		$box.append(clones);
+	}
 };
+
+$("#tracking").on("mousedown", function() { tracking.scrollAtPress = this.scrollTop; });
+
+// Drag a pilot to reorder the list; the order is saved with the account. A
+// click without a drag still makes that pilot the tracked one.
+$("#tracking").sortable({
+	items: "> .tracking-clone",
+	axis: "y",
+	distance: 6,
+	tolerance: "pointer",
+	// The cards are tables, and the gap jQuery UI leaves for one is an empty
+	// table 2px high (forcePlaceholderSize skips anything not 0): the scrolled
+	// list shortened under the pointer and a card skipped two places a third
+	// of the way across its neighbour (measured). Leave a gap the card's size.
+	placeholder: {
+		element: function(item) { return $("<div class='tracking-gap'></div>").css("height", item.outerHeight()); },
+		update: function() {}
+	},
+	cursor: "grabbing",
+	// As the drag began, the browser scrolled the list up 74px under the
+	// pointer (measured; no script set it, likely a clamp while the card
+	// leaves the flow before its gap goes in). Put the scroll back.
+	start: function() { this.scrollTop = tracking.scrollAtPress; },
+	update: function() {
+		options.tracking.order = $("#tracking > .tracking-clone").map(function() { return this.dataset.characterid; }).get();
+		options.save();
+	}
+});
 
 $("#track").on("click", ".tracking-clone", function() {
 	var characterID =$(this).attr("data-characterid");
