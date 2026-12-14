@@ -89,6 +89,7 @@ $system = $_REQUEST['system'] ?? '';
 																<i data-icon="eye" class="show interactable" data-property="show" data-tooltip="Visible on chain"></i>
 																<i data-icon="prop-mod" class="show-ship interactable" data-property="showShip" data-tooltip="Ship shown on chain"></i>
 															</span>
+															<span class="tracking-grip" data-tooltip="Drag to reorder"><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><g fill="currentColor"><circle cx="2" cy="3" r="1.5"/><circle cx="2" cy="8" r="1.5"/><circle cx="2" cy="13" r="1.5"/><circle cx="8" cy="3" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13" r="1.5"/></g></svg></span>
 														</td>
 														<td class="name text">&nbsp;</td>
 														<i data-icon="alert" class="alert hidden" data-tooltip="Re-add character to fix missing permissions"></i>

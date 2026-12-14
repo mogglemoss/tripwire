@@ -511,10 +511,33 @@ kbd { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 #login #content #track th, #login #content #account th { text-align: left; padding: 0 0 6px; }
 #login #content #tracking { display: flex; flex-direction: column; gap: 6px; padding: 0; }
 /* Dragging a pilot (tracking.js). The list is the dragged card's containing
-   block, so the card stays part of what the list scrolls; without it the list
-   lost a card's height as the drag began and jumped 80px under the pointer. */
+   block, so the card scrolls with the list. */
 #login #content #tracking { position: relative; }
 #login #content #tracking > .tracking-gap { flex: none; box-sizing: border-box; border: 1px dashed var(--border-strong); border-radius: var(--radius); }
+#login #content #tracking > .tracking-clone { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#login #content #tracking > .tracking-clone.tracking-pressing { transform: scale(.98); transition: transform .35s ease; }
+#login #content #tracking > .tracking-clone.tracking-dragging {
+	position: absolute; left: 0; z-index: 5; margin: 0;
+	transition: none;	/* account.css animates all of a card: its top trailed the pointer */
+	opacity: 1;
+	background: var(--popover);	/* the cards are see-through; the one below showed through it */
+	pointer-events: none;
+	box-shadow: 0 8px 24px rgba(0,0,0,.45);
+}
+/* The grip: the card's right edge, full height. Hidden with a single pilot. */
+#login #content #track .tracking-clone { position: relative; }
+#login #content #track .tracking-clone > tbody { padding-right: 28px; }
+#login #content #track .tracking-clone .tracking-grip {
+	position: absolute; top: 0; bottom: 0; right: 2px; width: 24px;
+	display: flex; align-items: center; justify-content: center;
+	color: var(--muted-foreground); cursor: grab;
+	touch-action: none;	/* a finger on the grip drags at once, never scrolls */
+}
+#login #content #track .tracking-clone .tracking-grip:hover { color: var(--foreground); }
+#login #content #tracking:not(:has(> .tracking-clone ~ .tracking-clone)) .tracking-grip { display: none; }
+body.tracking-reordering, body.tracking-reordering * { cursor: grabbing !important; }
+/* The card under a dragged one is only being passed over, not pointed at */
+body.tracking-reordering #login #content #track .tracking-clone:not(.active):not(.tracking-dragging):hover { border-color: var(--border); opacity: .7; }
 
 #login #content #track .tracking-clone,
 #login #content #track .tracking-clone > tbody { display: block; }
