@@ -205,13 +205,13 @@ $system = $_REQUEST['system'] ?? '';
 						};
 					</script>
 					<i id="add-signature" data-icon="plus" class="bar-btn bar-primary" data-tooltip="Add a signature by hand"><span class="bar-label">Add</span></i>
-					<i id="paste-signatures" class="bar-btn" data-tooltip="Paste probe scanner results. Ctrl-V anywhere on the page does the same."><span class="bar-label">Paste scan</span><kbd>&#8984;V</kbd></i>
+					<i id="paste-signatures" class="bar-btn" data-tooltip="Paste probe scanner results. Ctrl+V anywhere on the page does the same."><span class="bar-label">Paste scan</span><kbd>Ctrl+V</kbd></i>
 					<span class="bar-sep"></span>
 					<i id="edit-signature" data-icon="edit" class="bar-btn disabled" data-tooltip="Edit the selected signature"><span class="bar-label">Edit</span></i>
 					<i id="delete-signature" data-icon="trash" class="bar-btn disabled" data-tooltip="Delete the selected signatures"><span class="bar-label">Delete</span></i>
 					<div class="bar-right">
-						<i id="undo" data-icon="undo" class="bar-btn bar-icon disabled" data-tooltip="Undo (Ctrl-Z)"></i>
-						<i id="redo" data-icon="redo" class="bar-btn bar-icon disabled" data-tooltip="Redo (Ctrl-Y)"></i>
+						<i id="undo" data-icon="undo" class="bar-btn bar-icon disabled" data-tooltip="Undo (Ctrl+Z)"></i>
+						<i id="redo" data-icon="redo" class="bar-btn bar-icon disabled" data-tooltip="Redo (Ctrl+Y)"></i>
 						<span class="bar-sep"></span>
 						<i id="toggle-automapper" class="bar-btn bar-icon bar-toggle disabled" data-icon="auto" data-tooltip="Auto-mapper"></i>
 						<i class="tutorial bar-btn bar-icon" data-tooltip="Show tutorial for this section">?</i>

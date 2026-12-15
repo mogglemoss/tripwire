@@ -205,3 +205,19 @@ function applyUiScale(scale) {
 function uiScale() {
 	return Number(getComputedStyle(document.documentElement).getPropertyValue("--ui-scale")) || 1;
 }
+
+// Keyboard shortcuts are written "Ctrl+V" everywhere, and shown to each pilot
+// with the key on their own keyboard: a Mac (or an iPad with a keyboard) gets
+// the command key. The handlers take either key on any system, so this is
+// only ever a label. "Ctrl + scroll", with spaces, is left alone: zooming
+// takes the Ctrl key itself, on a Mac too.
+function isMacKeyboard() {
+	var platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+	return /mac|iphone|ipad|ipod/i.test(platform);
+}
+function shortcutLabel(text) {
+	return isMacKeyboard() ? text.replace(/Ctrl\+(?=\w)/g, "\u2318") : text;
+}
+// The page's own badges and tooltips; this file is the first to run, below them
+document.querySelectorAll("kbd").forEach(function(el) { el.textContent = shortcutLabel(el.textContent); });
+document.querySelectorAll("[data-tooltip*='Ctrl+']").forEach(function(el) { el.setAttribute("data-tooltip", shortcutLabel(el.getAttribute("data-tooltip"))); });

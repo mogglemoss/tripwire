@@ -25,7 +25,7 @@ var __tripwirePasteIngest;
 
 	function fallback() {
 		$("#clipboard").focus();
-		Notify.trigger("Press Ctrl-V (or &#8984;V) now to paste your scan results.");
+		Notify.trigger(shortcutLabel("Press Ctrl+V now to paste your scan results."));
 	}
 
 	$(function() {

@@ -64,11 +64,11 @@ $("#signaturesWidget .tutorial").click(function() {
             },
             {
                 element: document.querySelector("#undo"),
-                intro: "<p>Click here or use the keyboard shortcut <b>CTRL-Z</b> to undo the last changes you made in this sytem (this includes clipboard pasted changes).</p><br/><p>You can undo multiple times as history is kept in the browser.</p>"
+                intro: "<p>Click here or use the keyboard shortcut <b>" + shortcutLabel("Ctrl+Z") + "</b> to undo the last changes you made in this system (this includes clipboard pasted changes).</p><br/><p>You can undo multiple times as history is kept in the browser.</p>"
             },
             {
                 element: document.querySelector("#redo"),
-                intro: "<p>Click here or use the keyboard shortcut <b>CTRL-Y</b> to redo the last changes you made in this system (this includes clipboard pasted changes).</p><br/><p>You can redo multiple times as history is kept in the browser.</p>"
+                intro: "<p>Click here or use the keyboard shortcut <b>" + shortcutLabel("Ctrl+Y") + "</b> to redo the last changes you made in this system (this includes clipboard pasted changes).</p><br/><p>You can redo multiple times as history is kept in the browser.</p>"
             },
             {
                 element: document.querySelector("#toggle-automapper"),

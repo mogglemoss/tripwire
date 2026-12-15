@@ -30,7 +30,7 @@
             '<div id="cmd-help" class="hidden" role="dialog" aria-label="Keyboard shortcuts">' +
               '<div class="cmd-box"><h2>Keyboard shortcuts</h2><table>' +
               tripwire.keyboard.bindings.map(function(b) {
-                  return "<tr><th>" + b.keys + "</th><td>" + b.does + "</td></tr>";
+                  return "<tr><th>" + shortcutLabel(b.keys) + "</th><td>" + b.does + "</td></tr>";
               }).join("") +
               '</table><p>Every command is also in the palette — press <b>/</b>.</p></div>' +
             '</div>').appendTo("body");
@@ -65,7 +65,7 @@
                    (a.destructive ? "danger" : "") + '" aria-selected="' + (i === 0) + '">' +
                      '<span class="cmd-label">' + a.label + '</span>' +
                      '<span class="cmd-group">' + a.group + '</span>' +
-                     (a.keys ? '<span class="cmd-keys">' + a.keys + '</span>' : '') +
+                     (a.keys ? '<span class="cmd-keys">' + shortcutLabel(a.keys) + '</span>' : '') +
                    '</li>';
         }).join(""));
     }
