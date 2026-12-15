@@ -153,7 +153,7 @@ $system = $_REQUEST['system'] ?? '';
 				<div class="controls">
 					<div class="bar-right">
 						<span id="favorite-control-wrapper"><!-- for tutorial -->
-							<i id="system-favorite" data-icon="star-empty" class="bar-btn" data-tooltip="Add or remove favorite"><span class="bar-label">Favorite</span></i>
+							<i id="system-favorite" data-icon="star-empty" class="bar-btn bar-toggle" data-tooltip="Add or remove favorite"><span class="bar-label">Favorite</span></i>
 							<span id="favorite-dropdown-toggle" class="control bar-btn bar-icon" data-tooltip="Show all favorites">&hellip;</span>
 						</span>
 						<div id="favorite-panel" class="toggle-panel" style="right: 17px; display: none">
@@ -338,8 +338,8 @@ $system = $_REQUEST['system'] ?? '';
 					<span id="chainTabs"></span>
 					<i id="newTab" data-icon="plus" class="bar-btn bar-icon" data-tooltip="New tab"></i>
 					<span class="bar-sep"></span>
-					<i id="show-viewing" data-icon="eye" class="bar-btn bar-icon" data-tooltip="Add the system you are viewing to the chain"></i>
-					<i id="show-favorite" data-icon="star" class="bar-btn bar-icon" data-tooltip="Add favorite systems to the chain"></i>
+					<i id="show-viewing" data-icon="eye" class="bar-btn bar-icon bar-toggle" data-tooltip="Add the system you are viewing to the chain"></i>
+					<i id="show-favorite" data-icon="star" class="bar-btn bar-icon bar-toggle" data-tooltip="Add favorite systems to the chain"></i>
 					<i id="show-chainLegend" class="bar-btn bar-icon" data-tooltip="<table id='guide'>
 						<tr><td><div class='guide stable'></td><td>Stable</td><th>Auras</th></tr>
 						<tr><td><div class='guide eol'></div></td><td>Life EOL (&lt;4h)</td><td><div class='guide aura jm-5kt frig'></div></td><td>Small</td></tr>

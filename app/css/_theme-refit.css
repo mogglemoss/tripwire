@@ -250,7 +250,11 @@ kbd { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 #chainWidget > .controls > .bar-btn.bar-icon { color: var(--muted-foreground); }
 .gridWidget > .controls > .bar-right .bar-btn:hover,
 #chainWidget > .controls > .bar-btn.bar-icon:hover { color: var(--foreground); }
-.gridWidget > .controls > .bar-right .bar-btn.bar-toggle.active { color: var(--primary); }
+/* On, a toggle is the accent, and stays so under the pointer that has just
+   clicked it. Both groups: the chain bar's toggles sit outside .bar-right,
+   and the gray above left them looking the same on and off. */
+.gridWidget > .controls > .bar-right .bar-btn.bar-toggle.active,
+#chainWidget > .controls > .bar-btn.bar-icon.bar-toggle.active { color: var(--primary); }
 
 /* Range chips had become tiny bordered boxes next to the borderless legend:
    two idioms in one row. They are quiet mono text like the links beneath. */
