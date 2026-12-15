@@ -381,6 +381,12 @@ var ValidationTooltips = new jBox("Tooltip", {
 	fade: 0
 });
 
+// The page's own shortcut badges and tooltips, with the pilot's own key. Here,
+// not beside shortcutLabel() in helpers.js: the unit tests load that file
+// with no page.
+document.querySelectorAll("kbd").forEach(function(el) { el.textContent = shortcutLabel(el.textContent); });
+document.querySelectorAll("[data-tooltip*='Ctrl+']").forEach(function(el) { el.setAttribute("data-tooltip", shortcutLabel(el.getAttribute("data-tooltip"))); });
+
 var Tooltips = new jBox("Tooltip", {
 	attach: $("[data-tooltip]"),
 	getContent: "data-tooltip",

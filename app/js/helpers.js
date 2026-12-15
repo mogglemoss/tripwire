@@ -218,6 +218,3 @@ function isMacKeyboard() {
 function shortcutLabel(text) {
 	return isMacKeyboard() ? text.replace(/Ctrl\+(?=\w)/g, "\u2318") : text;
 }
-// The page's own badges and tooltips; this file is the first to run, below them
-document.querySelectorAll("kbd").forEach(function(el) { el.textContent = shortcutLabel(el.textContent); });
-document.querySelectorAll("[data-tooltip*='Ctrl+']").forEach(function(el) { el.setAttribute("data-tooltip", shortcutLabel(el.getAttribute("data-tooltip"))); });
