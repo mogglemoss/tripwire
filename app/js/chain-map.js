@@ -16,8 +16,8 @@ var chain = new function() {
 	// switchTo() - Make this renderer active. The renderer can be in a blank state; draw() will be called after
 	// switchFrom() - Switch away from this renderer. All node divs should be removed from the DOM, other items can be removed or made invisible
 	// draw(map, lines, collapsedSystems) - Redraw the map, based on the given node set, line overrides and list of collapsed systems 
-	// collapse(systemID, toggle) - marks the system as collapsed/not collapsed
-	// If the renderer allows collapsing of nodes then it will call updateCollapsed on the owner (the chain) with a list of collapsed systems in the current tab
+	// To collapse or open a system a renderer calls toggleCollapsed on the owner (the chain), which remembers it and redraws.
+	// One whose map does the collapsing itself (the classic tree) reports the result to updateCollapsed instead.
 	
 	const renderers = { 
 		orgChart: new ChainMapRendererOrgchart(this),
@@ -514,6 +514,7 @@ var chain = new function() {
 	this.setActiveTab = function(newIndex) {
 		$("#chainTabs .tab").removeClass("current");
 		options.chain.active = newIndex;
+		openViewed();
 		if(newIndex != null) {
 			$("#chainTabs .tab").eq(newIndex).addClass('current');
 		}
@@ -579,9 +580,7 @@ var chain = new function() {
 
 			$.extend(this.data, this.nodes(data.map)); // 250ms -> <100ms
 			
-			const collapsedSystems = options.chain.tabs[options.chain.active] ? (options.chain.tabs[options.chain.active].collapsed || []) : [];
-
-			this.renderer.draw(this.data.map, this.data.lines, collapsedSystems); // 150ms
+			this.renderer.draw(this.data.map, this.data.lines, this.collapsed()); // 150ms
 			//this.map.draw(this.newView(data.map), this.options); // 150ms
 
 //			this.renderer.lines(data); // 300ms
@@ -652,11 +651,58 @@ var chain = new function() {
 		systemPanel.update();
 	}
 
-	this.updateCollapsed = function(collapsedSystems) {
-		if (options.chain.tabs[options.chain.active]) {
-			options.chain.tabs[options.chain.active].collapsed = collapsedSystems;
+	// What is collapsed is kept with the selected tab. With none selected the
+	// map follows the system being viewed, and keeps a list of its own: without
+	// one, everything opened again at the next redraw.
+	function collapsedOwner() {
+		return options.chain.tabs[options.chain.active] || options.chain;
+	}
+
+	/** The collapsed systems on the map being shown, as a copy */
+	this.collapsed = function() {
+		return (collapsedOwner().collapsed || []).slice();
+	}
+
+	/** Collapse a system, or open it if it is collapsed. One with nothing under
+	it is left alone: whatever is scanned there later would arrive hidden. */
+	this.toggleCollapsed = function(systemID) {
+		systemID = Number(systemID);
+		const collapsed = this.collapsed();
+		if (collapsed.indexOf(systemID) >= 0) {
+			collapsedOwner().collapsed = collapsed.filter(x => x != systemID);
+		} else if (this.hasChildren(systemID)) {
+			collapsedOwner().collapsed = collapsed.concat(systemID);
+		} else {
+			return;
 		}
-		
+
+		options.save();
+		this.redraw();
+	}
+
+	/** Does anything hang under this system on the map? */
+	this.hasChildren = function(systemID) {
+		const rows = (this.data.map || {}).rows || [];
+		return rows.some(row => row.c[0].systemID == systemID && rows.some(child => child.c[1].v === row.c[0].v));
+	}
+
+	// With no tab selected the viewed system is the root, so one collapsed
+	// earlier would be a map of a single card. Going there opens it.
+	function openViewed() {
+		if (options.chain.tabs[options.chain.active]) { return false; }
+		const collapsed = options.chain.collapsed || [];
+		options.chain.collapsed = collapsed.filter(x => x != viewingSystemID);
+		return options.chain.collapsed.length != collapsed.length;
+	}
+
+	/** Call when the viewed system has changed, before the map is drawn for it */
+	this.viewedChanged = function() {
+		if (openViewed()) { options.save(); }
+	}
+
+	this.updateCollapsed = function(collapsedSystems) {
+		collapsedOwner().collapsed = collapsedSystems;
+
 		// Apply current system style
 		$("#chainMap [data-nodeid='"+viewingSystemID+"']").parent().addClass("currentNode");
 

@@ -21,17 +21,9 @@ const ChainMapRendererBase = function(owner) {
 		this.container = null;
 	}
 	
-	this.collapse = function(systemID, collapse) {
-		if(collapse) { this.mapData.collapsed.push(systemID); }
-		else {  this.mapData.collapsed = this.mapData.collapsed.filter(x => x != systemID); }
-		owner.updateCollapsed(this.mapData.collapsed);
-		drawInner(this.mapData.map, this.mapData.lines, this.mapData.collapsed);
-	}
-	
 	/** Redraw the map, based on the given node set, line overrides and list of collapsed systems */
 	this.draw = function(map, lines, collapsed) {
 		this.drawing = true;
-		this.mapData = {map: map, lines: lines, collapsed: collapsed};
 		
 		// Clear the map for a new one
 		//this.switchFrom(); this.switchTo();
@@ -347,7 +339,7 @@ const ChainMapRendererBase = function(owner) {
 			node.domNode = frag.firstChild;
 			innerContainer.appendChild(node.domNode);
 			const systemID = 1 * node.systemID;
-			$(node.domNode).dblclick(() => _this.collapse(systemID, collapsed.indexOf(systemID) < 0));
+			$(node.domNode).dblclick(() => owner.toggleCollapsed(systemID));
 			
 			// Position the node
 			const nodeRadialPosition = getNodeRadialPosition(node);

@@ -3,12 +3,15 @@ tripwire.systemChange = function(systemID, mode) {
 	const system = systemAnalysis.analyse(systemID);
 	if(!system) { return; }
 		
+    if (mode == "init") { chain.viewedChanged(); }
+
     if (mode != "init") {
         $("#infoSecurity").removeClass();
         $("#infoStatics").empty();
 
         viewingSystem = system.name;
         viewingSystemID = systemID;
+        chain.viewedChanged();
 
         // Reset activity
         activity.refresh(true);

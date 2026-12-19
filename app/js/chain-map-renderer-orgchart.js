@@ -31,14 +31,10 @@ const ChainMapRendererOrgchart = function(owner) {
 		this.drawing = true;
 		this.map.draw(newView(map), this.options); 
 		
-		for (var x in collapsed) {
-			const s = collapsed[x];
-			const nodeId = $("#chainMap [data-nodeid='"+s+"']").attr("id");
-			if (nodeId) {
-				const nodeVal = nodeId.split("node")[1];
-				this.map.collapse(nodeVal - 1, true);
-			}
-		}
+		// By row, not by card: one inside a collapsed system has no card to find
+		map.rows.forEach((row, i) => {
+			if (collapsed.indexOf(1 * row.c[0].systemID) >= 0) { this.map.collapse(i, true); }
+		});
 		
 		updateLines(map, lines);
 		this.drawing = false;
@@ -193,13 +189,11 @@ const ChainMapRendererOrgchart = function(owner) {
 	this.collapseHandler = function() {		
 		if(_this.drawing) { return; }
 		
-		const collapsed = _this.map.getCollapsedNodes();
-		const collapsedSystems = [];
-		for (x in collapsed) {
-			var systemID = $("#chainMap #node"+(collapsed[x] +1)).data("nodeid");
-			collapsedSystems.push(systemID);
-		}
-		owner.updateCollapsed(collapsedSystems);
+		// The chart knows only what is on this map; keep the rest as it was
+		const rows = _this.lastLineData.map.rows;
+		const onMap = rows.map(row => 1 * row.c[0].systemID);
+		const collapsed = _this.map.getCollapsedNodes().map(i => onMap[i]).filter(systemID => owner.hasChildren(systemID));
+		owner.updateCollapsed(owner.collapsed().filter(x => onMap.indexOf(x) < 0).concat(collapsed));
 		
 		if(_this.lastLineData) { updateLines(_this.lastLineData.map, _this.lastLineData.lines); }
 	}
