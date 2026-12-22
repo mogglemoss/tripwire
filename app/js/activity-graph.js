@@ -17,11 +17,8 @@ var activity = new function() {
 		var span = typeof(span) !== "undefined" ? span : this.span;
 		var cache = typeof(cache) !== "undefined" ? cache : true;
 
-		// Google hasn't finished loading yet
-		if (!activity.graph) {
-				setTimeout(function() {activity.getData(span, cache)}, 500);
-				return false;
-		}
+		// Google's chart code is not in yet; init asks again when it is
+		if (!activity.graph) { return false; }
 
 		// ESI's hourly feed has no wormhole systems; the kill stream stands in.
 		if (tripwire.killStream && tripwire.killStream.isWormhole(viewingSystemID)) {
@@ -186,7 +183,7 @@ var activity = new function() {
 
 			hAxis: {
 				textStyle: axis,
-				showTextEvery: 3,
+				showTextEvery: LABEL_EVERY[activity.span],
 				baselineColor: c.axisLine,
 				gridlines: {color: "transparent"}
 			},
@@ -212,7 +209,11 @@ var activity = new function() {
 		};
 	};
 
+	// How many hours apart the labels sit, by the span on show
+	const LABEL_EVERY = {24: 3, 48: 6, 168: 24};
+
 	this.init = function() {
+		$("#activityGraph").removeClass("is-empty is-unavailable").removeAttr("data-empty");
 		activity.graph = new google.visualization.AreaChart(document.getElementById("activityGraph"));
 		activity.options = activity.buildOptions();
 
@@ -222,23 +223,13 @@ var activity = new function() {
 	}
 
 	this.time = function(span) {
-		switch(span) {
-			case 24:
-				this.options.hAxis.showTextEvery = 3;
-				break;
-			case 48:
-				this.options.hAxis.showTextEvery = 6;
-				break;
-			case 168:
-				this.options.hAxis.showTextEvery = 24;
-				break;
-		}
-
 		this.span = span;
+		if (this.options) { this.options.hAxis.showTextEvery = LABEL_EVERY[span]; }
 		this.getData(span);
 	}
 
 	this.redraw = function() {
+		if (!this.graph || !this.view) { return; }
 		this.graph.draw(this.view, this.options);
 	}
 
@@ -261,5 +252,9 @@ var activity = new function() {
 		this.getData(this.span, cache);
 	}
 
-	google.charts.setOnLoadCallback(this.init);
+	charts.whenReady(this.init);
+	charts.whenFailed(function() {
+		$("#activityGraph").addClass("is-empty is-unavailable")
+			.attr("data-empty", "Activity graph unavailable: Google's chart script did not load. Reload the page to try again.");
+	});
 }

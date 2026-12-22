@@ -1459,6 +1459,9 @@ body.panel-resizing-row,    body.panel-resizing-row *    { cursor: row-resize !i
 #infoWidget.is-wormhole #activityGraph,
 #infoWidget.is-wormhole #activityGraphControls,
 #infoWidget.is-wormhole > .controls .bar-right #sys-range { display: none; }
+/* No graph for the ranges to change. Its row stays: the site links are in it.
+   A rule of its own: a browser without :has() drops the whole list it is in. */
+#infoWidget:has(#activityGraph.is-unavailable) > .controls .bar-right #sys-range { display: none; }
 /* :not(.hidden): a bare class rule would outrank .hidden and keep the block shown. */
 .sys-killstream:not(.hidden) { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
 .sys-killstream-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-height: 18px; }

@@ -3,6 +3,9 @@ const ChainMapRendererOrgchart = function(owner) {
 	
 	/** Initialiser - callback from chart onload */
 	this.init = function() {
+		// The chart code can take its time: by now the map may be drawn already,
+		// or be another renderer's, whose cards this would wipe
+		if(_this.map || owner.renderer !== _this) { return; }
 		_this.map = new google.visualization.OrgChart(document.getElementById("chainMap"));
 		_this.options = {allowHtml: true, allowCollapse: true, size: "medium", nodeClass: "node"};
 
@@ -14,15 +17,19 @@ const ChainMapRendererOrgchart = function(owner) {
 	/** Is this renderer ready to accept draw calls? */
 	this.ready = function() { return !this.drawing && !!this.map; }
 	
+	/** Google's chart code, which draws this map, did not load */
+	this.unavailable = function() { return !this.map && charts.failed(); }
+	
 	/** Switch to this renderer. The renderer can be in a blank state; draw() will be called after */
 	this.switchTo = function() {
 		document.getElementById('chainGrid').style.display = '';
-		if(!_this.map) { google.charts.setOnLoadCallback(this.init); }
+		if(!_this.map) { charts.whenReady(this.init); }
 	}
 	
 	/** Switch away from this renderer. All node divs should be removed from the DOM */
 	this.switchFrom = function() {
 		document.getElementById('chainGrid').style.display = 'none';
+		if(!_this.map) { return; }	// never got as far as drawing
 		_this.map.draw(new google.visualization.DataView(new google.visualization.DataTable({cols:[{label: "System", type: "string"}, {label: "Parent", type: "string"}]})), _this.options);		
 	}
 	

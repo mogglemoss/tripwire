@@ -13,6 +13,7 @@ var chain = new function() {
 
 	// Renderer should have:
 	//  ready() - Whether the renderer is initialised and can accept draw calls
+	//  unavailable() - Optional: whether it cannot work at all for now, so that another should stand in
 	// switchTo() - Make this renderer active. The renderer can be in a blank state; draw() will be called after
 	// switchFrom() - Switch away from this renderer. All node divs should be removed from the DOM, other items can be removed or made invisible
 	// draw(map, lines, collapsedSystems) - Redraw the map, based on the given node set, line overrides and list of collapsed systems 
@@ -29,15 +30,33 @@ var chain = new function() {
 	this.renderer = renderers[options.chain.renderer];
 	this.renderer.switchTo();
 	
+	let standIn = false;	// another map is on show because the chosen one cannot be drawn
+
 	this.useRenderer = function(name) {
 		if(!renderers[name]) { throw 'Unknown renderer ' + name; }
-		if(chain.renderer != renderers[name]) {
+		// The nearest thing to it, for a map that cannot be drawn
+		const missing = !!renderers[name].unavailable && renderers[name].unavailable();
+		const wanted = missing ? renderers.orgChartTop : renderers[name];
+		if(missing && !standIn) {
+			Notify.trigger("The Classic tree needs Google's chart script, which did not load. Showing the tree with the current system at top instead.", "yellow");
+		}
+		standIn = missing;
+		if(chain.renderer != wanted) {
 			chain.renderer.switchFrom();
-			chain.renderer = renderers[name];
+			chain.renderer = wanted;
 			chain.renderer.switchTo();
 			chain.redraw();
 		}
 	}
+
+	// Without Google's chart code there is no classic tree. Redrawing puts the
+	// stand-in there, and the pilot's own choice back if the code turns up.
+	charts.whenFailed(function() {
+		if(options.chain.renderer === 'orgChart') { chain.redraw(); }
+	});
+	charts.whenReady(function() {
+		if(standIn) { chain.redraw(); }
+	});
 
 	this.activity = function(data) {
 		/*	function for adding recent activity to chain map nodes	*/

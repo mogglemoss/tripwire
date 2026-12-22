@@ -30,6 +30,7 @@ var jsFiles = [
 			'app/js/system-mutators/*.js',
             'app/js/guidance.js',
             'app/js/systemRendering.js',
+            'app/js/charts.js',
             'app/js/chain-map-renderer*.js',
             'app/js/chain-map.js',
             'app/js/guidance_profiles.js',
