@@ -114,6 +114,18 @@ test("a tab's collapsed systems are its own", async ({ page }) => {
 	await expect.poll(async () => (await names(page)).length).toBe(all.length - 1);
 });
 
+// Found when ESI was down during a test run: the classic tree threw on the
+// missing activity just before it saved, and the collapse was forgotten.
+test("a collapse is saved while the activity data has not arrived", async ({ page }) => {
+	await page.route(/universe\/system_(jumps|kills)/, route => route.abort());
+	const { all, saved, errors } = await open(page, "orgChart", false);
+	expect(await page.evaluate(() => chain.data.activity)).toBeFalsy();
+	await card(page, BRANCH).dblclick({ position: { x: 5, y: 5 } });
+	await expect.poll(async () => (await names(page)).length).toBe(all.length - 1);
+	await expect.poll(() => saved[saved.length - 1].chain.collapsed).toEqual([BRANCH]);
+	expect(errors).toEqual([]);
+});
+
 test("a system with nothing under it does not collapse", async ({ page }) => {
 	await open(page, "orgChartTop", false);
 	await card(page, 30000194).dblclick({ position: { x: 5, y: 5 } });

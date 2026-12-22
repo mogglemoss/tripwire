@@ -53,7 +53,7 @@ var chain = new function() {
 		var elements = document.querySelectorAll("#chainMap [data-nodeid]");
 		for (var i = 0, l = elements.length; i < l; ++i) {
 		   var systemID = elements[i].getAttribute("data-nodeid");
-		   if (data[systemID]) {
+		   if (data && data[systemID]) {	// none yet just after the page loads, or while ESI is down
 			   var shipJumps = data[systemID].shipJumps;
 			   var podKills = data[systemID].podKills;
 			   var shipKills = data[systemID].shipKills;
@@ -702,6 +702,7 @@ var chain = new function() {
 
 	this.updateCollapsed = function(collapsedSystems) {
 		collapsedOwner().collapsed = collapsedSystems;
+		options.save();	// before the redecorating below, so nothing there can lose it
 
 		// Apply current system style
 		$("#chainMap [data-nodeid='"+viewingSystemID+"']").parent().addClass("currentNode");
@@ -718,8 +719,6 @@ var chain = new function() {
 		chain.flares(chain.data.flares);
 
 		chain.grid();
-
-		options.save();
 	}
 
 }
