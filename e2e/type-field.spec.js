@@ -49,8 +49,8 @@ test("typing: a static comes first, and K162 before the other Ks", async ({ page
 	await expect.poll(async () => (await codes(page))[0]).toBe("K162");
 });
 
-test("by keyboard: Down opens the list, and Enter picks without saving", async ({ page }) => {
-	const writes = await open(page, "J101346");
+// Down opens the list and highlights; `pick` is the key that takes D382
+async function pickByKeyboard(page, pick) {
 	await page.fill("#dialog-signature [name=signatureID_Alpha]", "ZZQ");
 	await page.fill("#dialog-signature [name=signatureID_Numeric]", "771");
 	await page.locator(TYPE).focus();
@@ -58,17 +58,29 @@ test("by keyboard: Down opens the list, and Enter picks without saving", async (
 	await expect.poll(async () => (await codes(page))[0]).toBe("A239");
 	await page.keyboard.press("ArrowDown");
 	await page.keyboard.press("ArrowDown");
-	await page.keyboard.press("Enter");
+	await page.keyboard.press(pick);
 	await expect(page.locator(TYPE)).toHaveValue("D382");
 	await expect(page.locator(OTHER)).toHaveValue("K162");
 	expect(await list(page)).toEqual([]);
-	await page.waitForTimeout(500);
-	expect(writes, "picking is not saving").toEqual([]);
-	await expect(page.locator("#dialog-signature")).toBeVisible();
+}
 
-	// and the next Enter, with no list in the way, does save
-	await page.keyboard.press("Enter");
+test("by keyboard: Enter picks and saves in one press, with where it leads", async ({ page }) => {
+	const writes = await open(page, "J101346");
+	await pickByKeyboard(page, "Enter");
 	await expect.poll(() => writes.length).toBe(1);
+	const sent = new URLSearchParams(writes[0]);
+	const value = end => [...sent.entries()].filter(([k]) => k.startsWith("signatures[add]") && k.endsWith(end)).map(([, v]) => v);
+	expect(value("[wormhole][type]")).toEqual(["D382"]);
+	const class2 = await page.evaluate(() => String(appData.genericSystemTypes.indexOf("Class-2")));
+	expect(value("[systemID]"), "this system, and Class-2 from the type alone").toEqual(["31000640", class2]);
+});
+
+test("by keyboard: Tab picks and stays in the editor", async ({ page }) => {
+	const writes = await open(page, "J101346");
+	await pickByKeyboard(page, "Tab");
+	await page.waitForTimeout(500);
+	expect(writes).toEqual([]);
+	await expect(page.locator("#dialog-signature")).toBeVisible();
 });
 
 test("buttons: the statics and K162, narrowed by where it leads", async ({ page }) => {
