@@ -20,6 +20,30 @@ describe('Wormhole analysis', () => {
 		it('Unknown for no information', () => { assert.equal(wormholeAnalysis.targetSystemID(undefined, undefined), null); });
 	});
 
+	describe('Offered wormhole types', () => {
+		const offered = (here, there) => wormholeAnalysis.offeredWormholeTypes(here, there);
+		const keys = (here, there) => offered(here, there).map(w => w.key);
+		const idOf = name => Object.keys(appData.systems).find(id => appData.systems[id].name === name);
+		const c2 = idOf('J101346');	// statics A239 (LS) and D382 (C2)
+
+		it('Statics first, then K162, then the rest', () => {
+			assert.deepEqual(keys(c2, undefined).slice(0, 4), ['A239', 'D382', 'K162', 'E545']);
+			assert.deepEqual(offered(c2, undefined).filter(w => w.static).map(w => w.key), ['A239', 'D382']);
+		});
+		it('Nothing twice, and nothing lost', () => {
+			const all = keys(c2, undefined), eligible = wormholeAnalysis.eligibleWormholeTypes(c2, undefined).from.map(w => w.key);
+			assert.equal(new Set(all).size, all.length);
+			assert.deepEqual(all.slice().sort(), eligible.concat('K162').sort());
+		});
+		it('A destination drops the statics that cannot lead there, never K162', () => assert.deepEqual(keys(c2, lowsec), ['A239', 'K162', 'J492']));
+		it('Known space: K162 first', () => assert.equal(keys(30004137, undefined)[0], 'K162'));
+		it('Unknown on this side: K162, then what leads to the other', () => assert.deepEqual(keys(undefined, 31001031), ['K162', 'L477', 'M267', 'C247', 'N968', 'O477', 'O883', 'X702', 'Z006']));
+		it('Every system with statics is offered all of them', () => {
+			const lost = Object.keys(appData.systems).filter(id => (systemAnalysis.analyse(id).statics || []).some(s => !offered(id, undefined).some(w => w.key === s && w.static)));
+			assert.deepEqual(lost.map(id => appData.systems[id].name), []);
+		});
+	});
+
 	describe('Eligible wormhole types', () => {
 		const extractNames = types => ({ from: types.from.map(w => w.key), to: types.to.map(w => w.key) });
 		

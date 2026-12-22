@@ -76,48 +76,65 @@ sigDialog.openSignatureDialog = function(e) {
 					return wormholeAnalysis.targetSystemID(getTargetName(), undefined);	
 				};
 				
-				function sigTypeDropdownFiller(extractor) {
-					return function() {
-						const eligible = wormholeAnalysis.eligibleWormholeTypes(sigDialogVM.viewingSystemID, getTargetSystem());
-						return extractor(eligible);
-					}
-				}
-				const sigTypeFromFiller =  sigTypeDropdownFiller(function(x) { return x.from; });
-				const sigTypeToFiller =  sigTypeDropdownFiller(function(x) { return x.to; });
+				// What fits each side, its system's statics first and then K162
+				const sigTypeFromFiller = () => wormholeAnalysis.offeredWormholeTypes(sigDialogVM.viewingSystemID, getTargetSystem());
+				const sigTypeToFiller = () => wormholeAnalysis.offeredWormholeTypes(getTargetSystem(), sigDialogVM.viewingSystemID);
+
+				// The same order for the matches as you type
+				const rankBy = filler => () => {
+					const statics = filler().filter(type => type.static).map(type => type.key);
+					return key => statics.indexOf(key) >= 0 ? 0 : key === 'K162' ? 1 : 2;
+				};
 				
+				function renderType(item, filler, from, to) {
+					if(item.key === 'K162') { return '<b>K162</b>: incoming'; }
+					return wormholeRendering.renderWormholeType(item, item.key, from, to) +
+						(filler().some(type => type.static && type.key === item.key) ? ' <span class="type-static">static</span>' : '');
+				}
 				function renderInbound(item) {	// Render with the type of the systems, if we know, so we don't get "from: [drifter wormholes]" if we know we're in a C2
-					return wormholeRendering.renderWormholeType(item, item.key, getTargetName(), sigDialogVM.viewingSystem.name);
+					return renderType(item, sigTypeToFiller, getTargetName(), sigDialogVM.viewingSystem.name);
 				}
 				function renderOutbound(item) {	// As above
-					return wormholeRendering.renderWormholeType(item, item.key, sigDialogVM.viewingSystem.name, getTargetName());
+					return renderType(item, sigTypeFromFiller, sigDialogVM.viewingSystem.name, getTargetName());
 				}
 				
-				$("#dialog-signature [data-autocomplete='sigTypeFrom']").inlinecomplete({source: aSigWormholes, renderer: renderOutbound, maxSize: 10, delay: 0, customDropdown: sigTypeFromFiller});
-				$("#dialog-signature [data-autocomplete='sigTypeTo']").inlinecomplete({source: aSigWormholes, renderer: renderInbound, maxSize: 10, delay: 0, customDropdown:sigTypeToFiller});
+				$("#dialog-signature [data-autocomplete='sigTypeFrom']").inlinecomplete({source: aSigWormholes, renderer: renderOutbound, maxSize: 10, delay: 0, customDropdown: sigTypeFromFiller, rank: rankBy(sigTypeFromFiller)});
+				$("#dialog-signature [data-autocomplete='sigTypeTo']").inlinecomplete({source: aSigWormholes, renderer: renderInbound, maxSize: 10, delay: 0, customDropdown: sigTypeToFiller, rank: rankBy(sigTypeToFiller)});
 				
-				function updateQuickSelect(elem, filler) {
+				// One-click buttons: the statics that fit, or everything that fits
+				// once that is only a few. K162 on this side only: picking a real
+				// type here fills in K162 on the other.
+				function updateQuickSelect(elem, types, offerK162) {
 					elem.innerHTML = '';
-					const values = filler();
-					if(values.length < 4) {
-						values.forEach(type => {
-							const button = document.createElement('button');
-							button.className = 'quick-select';
-							if(type.jump <= 5000000) { button.className += ' frig'; }
-							button.textContent = type.key;
-							button.value = type.key;
-							button.type = 'button'; // otherwise it is 'submit'
-							button.tabIndex = -1; // keyboard users will just want to type in the autocomplete field
-							elem.appendChild(button);
-						});
-					}
+					const few = types.length - 1 < 4;	// not counting K162
+					const chosen = types.filter(type => type.key !== 'K162' && (few || type.static));
+					if(offerK162) { chosen.push({ key: 'K162' }); }
+					chosen.forEach(type => {
+						const button = document.createElement('button');
+						button.className = 'quick-select';
+						if(type.jump <= 5000000) { button.className += ' frig'; }
+						button.textContent = type.key;
+						button.value = type.key;
+						button.title = type.key === 'K162' ? 'Incoming: opened from the other side' : (type.static ? 'Static to ' : 'To ') + [].concat(type.leadsTo || 'unknown').join(', ');
+						button.type = 'button'; // otherwise it is 'submit'
+						button.tabIndex = -1; // keyboard users will just want to type in the autocomplete field
+						elem.appendChild(button);
+					});
 				}
 				function updateQuickSelects() {
-					updateQuickSelect(document.getElementById('wormholeTypeQuickSelectFrom'), sigTypeFromFiller);
-					updateQuickSelect(document.getElementById('wormholeTypeQuickSelectTo'), sigTypeToFiller);
+					updateQuickSelect(document.getElementById('wormholeTypeQuickSelectFrom'), sigTypeFromFiller(), true);
+					updateQuickSelect(document.getElementById('wormholeTypeQuickSelectTo'), sigTypeToFiller(), false);
 				}
 				
-				$('#wormholeTypeQuickSelectFrom').on('click', e => $("#dialog-signature input[name='wormholeType']").val(e.target.value).change());
-				$('#wormholeTypeQuickSelectTo').on('click', e => $("#dialog-signature input[name='wormholeType2']").val(e.target.value).change());
+				function quickSelectInto(name) {
+					return e => {
+						const button = e.target.closest('button');
+						if (!button) { return; }   // the gap between buttons
+						$("#dialog-signature input[name='" + name + "']").val(button.value).change();
+					};
+				}
+				$('#wormholeTypeQuickSelectFrom').on('click', quickSelectInto('wormholeType'));
+				$('#wormholeTypeQuickSelectTo').on('click', quickSelectInto('wormholeType2'));
 
 				$("#dialog-signature #durationPicker").durationPicker();
 				$("#dialog-signature #durationPicker").on("change", function() {
@@ -185,7 +202,8 @@ sigDialog.openSignatureDialog = function(e) {
 				});
 				
 				// Update quick selectors when the leadsTo system changes
-				$("#dialog-signature [name='leadsTo']").on("change", updateQuickSelects);
+				$("#dialog-signature [name='leadsTo']").on("change", updateQuickSelects)
+					.on("quickselects", updateQuickSelects);
 				
 				// Shortcut buttons to update leadsTo
 				$('#leadsToQuickBar').on('click', e => {
@@ -531,6 +549,9 @@ sigDialog.openSignatureDialog = function(e) {
 						$("#dialog-signature").data("lifeDefault", signatureLife.wormhole());
 					}
 				}
+
+				// This system's buttons, not those of the last one the editor was open in
+				$("#dialog-signature [name='leadsTo']").triggerHandler("quickselects");
 
 				sigDialog.positionInViewport();
 			},

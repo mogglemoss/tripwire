@@ -38,6 +38,9 @@ $.widget("custom.inlinecomplete", $.ui.autocomplete, {
 			const dataSource = this.options.source;
 			var maxSize = this.options.maxSize || 25; // maximum result size
 			// simple loop for the options
+			// rank(): which match comes first, lowest first. It has to see every
+			// match, or the size limit could cut the one that matters.
+			const rank = typeof this.options.rank === 'function' ? this.options.rank() : null;
 			const extraMatchFunction = typeof this.options.extraMatch === 'function' ? this.options.extraMatch : function(x) { return false; }
 			for (var i = 0, l = dataSource.length; i < l; i++) {
 				const value = dataSource[i];
@@ -45,10 +48,17 @@ $.widget("custom.inlinecomplete", $.ui.autocomplete, {
 				if (matcher.test(target) || extraMatchFunction(request.term, value)) {
 					results.push( { value: target, label: target, content: typeof value === 'object' ? value : undefined });
 
-					if (maxSize && request.term !== '' && results.length > maxSize) {
+					if (!rank && maxSize && request.term !== '' && results.length > maxSize) {
 						break;
 					}
 				}
+			}
+			if (rank) {
+				results = results
+					.map((result, i) => ({ result, i, rank: rank(result.value) }))
+					.sort((a, b) => a.rank - b.rank || a.i - b.i)
+					.map(x => x.result);
+				if (maxSize && request.term !== '') { results = results.slice(0, maxSize + 1); }
 			}
 			 // send response
 			 response(results);
@@ -68,6 +78,16 @@ $.widget("custom.inlinecomplete", $.ui.autocomplete, {
 
 		// Invoke the parent function
 		return this._super(event);
+	},
+	// Down (or Up) in a blank field opens the whole list, as the arrow button
+	// does; without this the list was out of reach of the keyboard. "????" is
+	// how an unknown type is shown, so it counts as blank.
+	_move: function(direction, event) {
+		if (this._showAll && !this.menu.element.is(":visible") && /^\?*$/.test($.trim(this.element.val()))) {
+			this._showAll();
+			return;
+		}
+		return this._super(direction, event);
 	},
 	addToSelect: function(value) {
 		this.options.select_added_value = value;
@@ -97,6 +117,15 @@ $.widget("custom.inlinecomplete", $.ui.autocomplete, {
         var that = this,
           wasOpen = false;
 
+		// Pass empty string as value to search for, displaying all results
+		this._showAll = function() {
+			if(that.options.customDropdown) {
+				that.options.select_source = that._coerceSource(that.options.customDropdown())
+			}
+			that.options.source = that.options.select_source;
+			that._search("");
+		};
+
         $("<a>")
 			.attr("tabIndex", that.element.prop("tabindex"))
 			.attr("title", "")
@@ -115,12 +144,7 @@ $.widget("custom.inlinecomplete", $.ui.autocomplete, {
 				  return;
 				}
 
-				// Pass empty string as value to search for, displaying all results
-				if(that.options.customDropdown) {
-					that.options.select_source = that._coerceSource(that.options.customDropdown())
-				}
-				that.options.source = that.options.select_source;
-				that._search("");
+				that._showAll();
 			});
 	},
 });

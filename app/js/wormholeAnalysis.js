@@ -53,6 +53,25 @@ const wormholeAnalysis = new function() {
 		return { from: from, to: to };
 	}
 	
+	/** The types to offer on one side of a connection, likeliest first: the statics of the system on that side, then K162 (any hole can be an incoming one), then the rest of the types that fit.
+	@param hereDef The system on that side, as for eligibleWormholeTypes; may be unknown
+	@param thereDef The system on the other side, as above
+	@return A list of wormhole types with their keys. The statics are marked static: true */
+	this.offeredWormholeTypes = function(hereDef, thereDef) {
+		const known = def => def !== undefined && def !== null;
+		const here = known(hereDef) ? systemAnalysis.analyse(hereDef) : undefined;
+
+		// A system's statics are its own whatever the type's "from" says: some
+		// shattered systems have small holes listed for other classes only.
+		const own = {};
+		((here && here.statics) || []).forEach(key => {
+			if(appData.wormholes[key]) { own[key] = Object.assign({}, appData.wormholes[key], { static: true, from: here.genericSystemType, notFrom: undefined }); }
+		});
+		const statics = (this.eligibleWormholeTypes(hereDef, thereDef, own) || { from: [] }).from;
+		const others = (this.eligibleWormholeTypes(hereDef, thereDef) || { from: [] }).from.filter(type => !own[type.key]);
+		return statics.concat({ key: 'K162' }, others);
+	}
+	
 	function objAndKey(o, k) { return o && Object.assign({key: k}, o); }
 	
 	/** Placeholder wormholes which don't have an exact known type, but still provide some information */

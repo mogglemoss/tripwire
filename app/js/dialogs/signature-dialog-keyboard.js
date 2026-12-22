@@ -103,7 +103,9 @@
         // through to the dialog chrome.
         $(document).on("keydown", "#form-signature", function(e) {
             if (e.key !== "Enter") { return; }
-            if (suggestionOpen()) { return; }              // Enter is picking a suggestion
+            // Enter is picking a suggestion. By now the list has taken the key and
+            // closed, so an open list alone does not say so: it used to save too.
+            if (suggestionOpen() || e.isDefaultPrevented()) { return; }
             if ($(e.target).is("textarea, button")) { return; }
 
             e.preventDefault();
