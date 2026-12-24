@@ -68,7 +68,17 @@ sigDialog.openSignatureDialog = function(e) {
 					});
 				}
 
-				$("#dialog-signature [name='signatureType'], #dialog-signature [name='signatureLife']").selectmenu({width: 100});
+				$("#dialog-signature [name='signatureType']").selectmenu({
+					width: 100,
+					// On the page, not in the dialog: that clips it, and for a site is too short for the list
+					appendTo: "body",
+					position: menuPosition("left"),
+					classes: {"ui-selectmenu-menu": "sig-type-menu"},
+					// Escape closes the list only. The dialog closes on it too, unless told it is dealt with
+					close: function(e) {
+						if (e.keyCode === $.ui.keyCode.ESCAPE && e.originalEvent) { e.originalEvent.preventDefault(); }
+					}
+				});
 				$("#dialog-signature [data-autocomplete='sigSystems']").inlinecomplete({source: tripwire.aSigSystems, renderer: 'system', select_item_mapper: system_select_item_mapper, extraMatch: (term, value) => term.toUpperCase() === value.systemTypeName, maxSize: 10, delay: 0});
 				
 				function getTargetName() { return $("#dialog-signature .leadsTo:visible").val(); }

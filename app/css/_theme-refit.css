@@ -799,7 +799,11 @@ body.tracking-reordering #login #content #track .tracking-clone:not(.active):not
 #dialog-signature input[type="text"]:focus { border-color: var(--primary); outline: 0; box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary) 30%, transparent); }
 #dialog-signature .signatureID { width: 46px; font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; }
 #dialog-signature .wormholeType { width: 58px; font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; }
-#dialog-signature [name="signatureName"], #dialog-signature [name="wormholeName"] { flex: 1 1 auto; min-width: 0; }
+#dialog-signature [name="signatureName"], #dialog-signature [name="wormholeName"],
+#dialog-signature [name="wormholeName2"] { flex: 1 1 auto; min-width: 0; }
+/* forms.css sets every field 2px in, which put some off the line the others
+   start on. The row's gap spaces them. */
+#dialog-signature .row input[type="text"] { margin-left: 0; }
 #dialog-signature #signatureType .ui-selectmenu-button { min-width: 112px; display: inline-flex; align-items: center; }
 
 /* Comboboxes: the input and its menu button are one control. */
@@ -1631,7 +1635,7 @@ body.panel-resizing-row,    body.panel-resizing-row *    { cursor: row-resize !i
 #dialog-options .bm-row .bm-meaning-button { display: flex; align-items: center; width: 100%; min-width: 0; padding: 0 8px; background: var(--muted); border: 1px solid var(--input); border-radius: 3px; color: var(--foreground); font-size: var(--fs-sm); }
 #dialog-options .bm-row .bm-meaning-button .ui-selectmenu-text { flex: 1 1 auto; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #dialog-options .bm-row .bm-meaning-button .ui-selectmenu-icon { position: static; margin: 0 0 0 4px; }
-.bm-menu.ui-front { z-index: 1200; }
+.bm-menu.ui-front, .sig-type-menu.ui-front { z-index: 1200; }
 .bm-menu .ui-menu { min-width: 19rem; max-height: 340px; overflow-y: auto; padding: 4px 0; background: var(--popover); border: 1px solid var(--border-strong, var(--border)); border-radius: 4px; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
 .bm-menu .ui-menu .ui-selectmenu-optgroup { padding: 8px 10px 3px; border: 0; color: var(--muted-foreground); font-size: var(--fs-xs); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
 .bm-menu .bm-menu-item { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 5px 10px; border: 1px solid transparent; color: var(--foreground); font-size: var(--fs-sm); }

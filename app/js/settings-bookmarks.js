@@ -34,7 +34,7 @@ tripwire.settingsBookmarks = (function() {
 	function picker($sel) {
 		// On the page, not in the dialog, which would clip it; under the
 		// button's right edge, flipped above when there is no room below.
-		return $sel.bmMeaning({width: false, appendTo: "body", position: {my: "right top", at: "right bottom", collision: "flip"}, classes: {"ui-selectmenu-menu": "bm-menu", "ui-selectmenu-button": "bm-meaning-button"},
+		return $sel.bmMeaning({width: false, appendTo: "body", position: menuPosition("right"), classes: {"ui-selectmenu-menu": "bm-menu", "ui-selectmenu-button": "bm-meaning-button"},
 			change: function() { checkDups(); tryIt(); }});
 	}
 

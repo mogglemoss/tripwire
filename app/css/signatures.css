@@ -192,7 +192,6 @@ html .ui-selectmenu-menu ul {
 
 #dialog-signature .label:first-child {
 	display: inline-block;
-	min-width: 70px;
 }
 
 #dialog-signature #signatureName span {
@@ -201,7 +200,6 @@ html .ui-selectmenu-menu ul {
 
 #dialog-signature #signatureName span:last-child {
 	width: 100%;
-	padding-left: 3px;
 }
 
 #dialog-signature #signatureName input {

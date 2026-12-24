@@ -206,6 +206,22 @@ function uiScale() {
 	return Number(getComputedStyle(document.documentElement).getPropertyValue("--ui-scale")) || 1;
 }
 
+// jQuery UI's position option for a selectmenu whose list is on the page rather
+// than in its dialog: under the button, lined up with its left or right side,
+// or above it when only there is room. jQuery UI's own sums measure on screen
+// and write in the body's pixels, so at any scale but 100% the list was adrift.
+function menuPosition(side) {
+	return {my: side + " top", at: side + " bottom", collision: "none", using: function(position, info) {
+		var s = uiScale(), menu = this.getBoundingClientRect(), button = info.target.element[0].getBoundingClientRect();
+		var below = button.bottom + menu.height <= window.innerHeight || button.top < menu.height;
+		var left = side === "right" ? button.right - menu.width : button.left;
+		$(this).css({
+			left: (Math.max(0, Math.min(left, window.innerWidth - menu.width)) + window.pageXOffset) / s,
+			top: ((below ? button.bottom : button.top - menu.height) + window.pageYOffset) / s
+		});
+	}};
+}
+
 // Keyboard shortcuts are written "Ctrl+V" everywhere, and shown to each pilot
 // with the key on their own keyboard: a Mac (or an iPad with a keyboard) gets
 // the command key. The handlers take either key on any system, so this is
